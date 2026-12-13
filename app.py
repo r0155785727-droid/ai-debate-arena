@@ -206,7 +206,7 @@ with st.container():
 # 8. دالة الاتصال بـ Gemini 2.5 Flash
 def ask_gemini(client, sys_inst, prompt_text, max_tokens=350):
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt_text,
         config=types.GenerateContentConfig(
             system_instruction=sys_inst,
