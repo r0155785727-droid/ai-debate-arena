@@ -264,3 +264,40 @@ if start_btn:
                 time.sleep(0.4)
 
                 # رد المتناظر الثاني
+                if enable_voice:
+                    audio2 = text_to_speech(reply2, is_eng)
+                    if audio2:
+                        st.audio(audio2, format="audio/mp3")
+
+                debate_context += f"\n[{fighter2_name}]: {reply2}"
+                full_transcript += f"\n{fighter2_name}:\n{reply2}\n"
+                next_prompt = f"ما دار في المناظرة حتى الآن:\n{debate_context}\n\nدورك الآن: رد على كلام {fighter2_name} الأخير:"
+
+            verdict = ""
+            if use_judge:
+                with st.spinner("⚖️ لجنة التحكيم تقيم الحجج وتختار الفائز..."):
+                    judge_sys = f"أنت حكم مناظرات محايد. قيم الحجج بموضوعية، اذكر نقطة قوة كل طرف في سطر، ثم أعلن الفائز بالمنطق والإقناع. استخدم {dialect}."
+                    judge_prompt = f"تفاصيل المناظرة الكاملة حول '{topic}':\n{debate_context}\n\nأصدر حكمك النهائي:"
+                    verdict = ask_gemini(client, judge_sys, judge_prompt, max_tokens=400)
+
+                verdict_html = f'<div class="verdict-box"><h3 style="color: #facc15; margin-bottom: 10px;">⚖️ قرار حكم الذكاء الاصطناعي</h3><p style="color: #fef08a; font-size: 1.1rem; line-height: 1.7;">{verdict}</p></div>'
+                st.markdown(verdict_html, unsafe_allow_html=True)
+                full_transcript += f"\n{'='*40}\nقرار الحكم:\n{verdict}"
+
+            st.divider()
+            col_d1, col_d2 = st.columns(2)
+            with col_d1:
+                st.download_button(
+                    label="📥 تحميل نص المناظرة بالكامل (TXT)",
+                    data=full_transcript,
+                    file_name="AI_Debate_Result.txt",
+                    mime="text/plain",
+                    use_container_width=True
+                )
+            with col_d2:
+                with st.expander("📲 انسخ ملخص المناظرة للمشاركة"):
+                    share_text = f"⚔️ مناظرة نارية على حلبة الـ AI!\nالموضوع: {topic}\nبين: {fighter1_name} VS {fighter2_name}\n\nالنتيجة: {verdict[:150]}..."
+                    st.code(share_text, language="text")
+
+        except Exception as e:
+            st.error(f"❌ حدث خطأ أثناء التشغيل: {e}")
