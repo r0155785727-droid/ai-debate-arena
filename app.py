@@ -148,6 +148,7 @@ with st.sidebar:
         ]
     )
     use_judge = st.toggle("⚖️ تفعيل حكم الـ AI لإعلان الفائز", value=True)
+    enable_voice = False
     st.divider()
     st.markdown("### 💡 أمثلة لمواضيع حماسية:")
     st.caption("• هل الذكاء الاصطناعي هيستبدل المبرمجين؟")
